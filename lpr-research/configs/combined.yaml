@@ -1,0 +1,67 @@
+# Конфиг для объединенного датасета (Roboflow + новый датасет с OCR метками)
+# =============================================================================
+
+project:
+  name: lpr-combined
+  seed: 42
+  device: auto
+  output_dir: results/combined/
+  log_level: INFO
+
+dataset:
+  mode: A               # A = пользовательский датасет
+  name: combined_lp
+  root: data/combined/
+  format: csv
+  split_ratios: null    # Используем готовые сплиты
+  num_workers: 0        # Для стабильности на Windows
+  batch_size: 32
+
+model:
+  detector:
+    name: yolov8n
+    weights: yolov8n.pt
+    conf_threshold: 0.25
+    iou_threshold: 0.45
+    img_size: 640
+  recognizer:
+    name: crnn
+    backbone: resnet18
+    hidden_size: 512        # Увеличена емкость модели
+    num_layers: 3           # 3 BiLSTM слоя
+    img_h: 32
+    img_w: 256              # Увеличена ширина
+    charset: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"  # Латиница + цифры
+
+training:
+  epochs: 100           # Уменьшено для большого датасета
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  scheduler: cosine
+  early_stopping:
+    patience: 15
+    metric: val_exact_match
+    mode: max
+  gradient_clip: 1.0
+  num_seeds: 1
+
+preprocess:
+  enabled: false
+
+augmentation:
+  enabled: true
+  prob: 0.5
+  ops:
+    - name: RandomBrightnessContrast
+      params:
+        brightness_limit: 0.2
+        contrast_limit: 0.2
+        p: 0.5
+    - name: GaussNoise
+      params:
+        var_limit: [10, 50]
+        p: 0.3
+
+eval:
+  degradation_catalog: configs/degradation_catalog.yaml
+  num_samples_per_deg: 10

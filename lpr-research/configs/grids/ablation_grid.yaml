@@ -1,0 +1,76 @@
+# ═══════════════════════════════════════════════════════════════
+# Ablation Grid — Pre / Aug / Post combinations
+# ═══════════════════════════════════════════════════════════════
+#
+# Каждый эксперимент определяет комбинацию:
+#   pre:  предобработка (inference-time)
+#   aug:  аугментация деградациями (train-time)
+#   post: постобработка текста (inference-time)
+#
+# Запуск: python scripts/sweep.py --grid configs/grids/ablation_grid.yaml
+
+defaults:
+  training:
+    epochs: 15
+    seeds: [42]
+    batch_size: 8
+    learning_rate: 5.0e-5
+  eval:
+    protocol: all  # clean | single | mixed | all
+
+experiments:
+  # ── Baseline: ничего не включено ──
+  - id: baseline
+    description: "Без pre/aug/post — чистый fine-tuned TrOCR"
+    pre: false
+    aug: false
+    post: false
+
+  # ── Одиночные компоненты ──
+  - id: pre_only
+    description: "Только предобработка (CLAHE + denoise + sharpen)"
+    pre: true
+    aug: false
+    post: false
+
+  - id: aug_only
+    description: "Только train-time аугментация деградациями"
+    pre: false
+    aug: true
+    aug_mode: medium
+    post: false
+
+  - id: post_only
+    description: "Только постобработка текста"
+    pre: false
+    aug: false
+    post: true
+
+  # ── Парные комбинации ──
+  - id: pre_aug
+    description: "Предобработка + аугментация"
+    pre: true
+    aug: true
+    aug_mode: medium
+    post: false
+
+  - id: aug_post
+    description: "Аугментация + постобработка"
+    pre: false
+    aug: true
+    aug_mode: medium
+    post: true
+
+  - id: pre_post
+    description: "Предобработка + постобработка"
+    pre: true
+    aug: false
+    post: true
+
+  # ── Полная комбинация ──
+  - id: pre_aug_post
+    description: "Все три компонента"
+    pre: true
+    aug: true
+    aug_mode: full
+    post: true

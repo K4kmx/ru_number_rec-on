@@ -1,0 +1,84 @@
+# LPR Research: Распознавание автомобильных номеров на деградированных изображениях
+# ====================================================================================
+# Конфиг по умолчанию — объединяет под-конфиги через OmegaConf.
+
+project:
+  name: lpr-research
+  seed: 42
+  device: auto          # auto / cpu / cuda
+  output_dir: results/
+  log_level: INFO
+
+dataset:
+  mode: B               # A = пользовательский датасет, B = публичный/синтетический
+  name: synthetic        # synthetic | ccpd | custom
+  root: data/
+  format: csv            # csv | jsonl
+  split_ratios: [0.7, 0.15, 0.15]   # train / val / test
+  num_workers: 4
+  batch_size: 32
+
+model:
+  detector:
+    name: yolov8n
+    weights: yolov8n.pt
+    conf_threshold: 0.25
+    iou_threshold: 0.45
+    img_size: 640
+  recognizer:
+    name: crnn
+    backbone: resnet18
+    hidden_size: 256
+    num_layers: 2
+    img_h: 32
+    img_w: 128
+    charset: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+training:
+  epochs: 50
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  scheduler: cosine
+  early_stopping:
+    patience: 7
+    metric: val_exact_match
+    mode: max
+  gradient_clip: 1.0
+  num_seeds: 2
+
+preprocess:
+  enabled: false
+  methods:
+    - name: clahe
+      clip_limit: 2.0
+      tile_grid_size: [8, 8]
+    - name: denoise
+      method: fastNlMeans
+      h: 10
+    - name: sharpen
+      kernel_size: 3
+      amount: 0.5
+
+augmentation:
+  enabled: false
+  mode: full             # light | medium | full
+  use_degradations_as_aug: true
+
+postprocess:
+  enabled: false
+  methods:
+    - name: charset_filter
+      charset: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    - name: format_regex
+      patterns:
+        - "^[A-Z]{1}\\d{3}[A-Z]{2}\\d{2,3}$"     # RU формат
+        - "^[A-Z0-9]{2,8}$"                         # Общий
+    - name: confusable_map
+      mapping:
+        "0": "O"
+        "1": "I"
+        "8": "B"
+
+inference:
+  use_gt_crop: false       # true = пропустить детектор, использовать GT bbox (для абляции)
+  tta: false

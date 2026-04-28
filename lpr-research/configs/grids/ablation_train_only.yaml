@@ -1,0 +1,54 @@
+# ═══════════════════════════════════════════════════════════════
+# Ablation Grid — только эксперименты, требующие обучения
+# (baseline и post_only уже использруют существующую модель)
+# ═══════════════════════════════════════════════════════════════
+
+defaults:
+  training:
+    epochs: 15
+    seeds: [42]
+    batch_size: 8
+    learning_rate: 5.0e-5
+  eval:
+    protocol: all
+
+experiments:
+  - id: pre_only
+    description: "Только предобработка (CLAHE + denoise + sharpen)"
+    pre: true
+    aug: false
+    post: false
+
+  - id: aug_only
+    description: "Только train-time аугментация деградациями (medium)"
+    pre: false
+    aug: true
+    aug_mode: medium
+    post: false
+
+  - id: pre_aug
+    description: "Предобработка + аугментация"
+    pre: true
+    aug: true
+    aug_mode: medium
+    post: false
+
+  - id: aug_post
+    description: "Аугментация + постобработка"
+    pre: false
+    aug: true
+    aug_mode: medium
+    post: true
+
+  - id: pre_post
+    description: "Предобработка + постобработка"
+    pre: true
+    aug: false
+    post: true
+
+  - id: pre_aug_post
+    description: "Все три компонента (full aug mode)"
+    pre: true
+    aug: true
+    aug_mode: full
+    post: true

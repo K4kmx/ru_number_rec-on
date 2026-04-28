@@ -1,0 +1,65 @@
+# Конфиг для Roboflow датасета русских номеров
+# ==============================================
+
+project:
+  name: lpr-roboflow-ru
+  seed: 42
+  device: auto
+  output_dir: results/roboflow_ru/
+  log_level: INFO
+
+dataset:
+  mode: A               # A = пользовательский датасет
+  name: roboflow_lp
+  root: data/roboflow_lp/
+  format: csv
+  split_ratios: null    # Используем готовые сплиты
+  num_workers: 4
+  batch_size: 32        # Увеличен для лучшего обучения
+
+model:
+  detector:
+    name: yolov8n
+    weights: yolov8n.pt
+    conf_threshold: 0.25
+    iou_threshold: 0.45
+    img_size: 640
+  recognizer:
+    name: crnn
+    backbone: resnet18
+    hidden_size: 512        # Увеличена емкость модели
+    num_layers: 3           # Добавлен слой
+    img_h: 32
+    img_w: 256              # Увеличена ширина
+    charset: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"  # Русские буквы упрощены до латиницы
+
+training:
+  epochs: 150           # Увеличено для лучшего обучения
+  lr: 3.0e-4            # Уменьшен LR для стабильности
+  weight_decay: 1.0e-4
+  scheduler: cosine
+  early_stopping:
+    patience: 25        # Увеличено терпение
+    metric: val_exact_match
+    mode: max
+  gradient_clip: 1.0
+  num_seeds: 1
+
+preprocess:
+  enabled: false
+
+augmentation:
+  enabled: true
+  mode: light           # Лёгкие аугментации
+  use_degradations_as_aug: true
+
+postprocess:
+  enabled: true
+  methods:
+    - name: charset_filter
+      charset: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    - name: upper_strip
+
+inference:
+  use_gt_crop: true     # Используем GT crop т.к. bbox = всё изображение
+  tta: false

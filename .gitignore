@@ -1,0 +1,35 @@
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+.venv-gpu/
+venv/
+env/
+
+# Jupyter and editor metadata
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large archives and binaries
+*.zip
+*.7z
+*.tar
+*.gz
+*.rar
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Project heavy data/artifacts
+dataset_raw/
+lpr-research/data/
+lpr-research/results/

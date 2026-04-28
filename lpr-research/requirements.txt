@@ -1,0 +1,26 @@
+# Core
+torch>=2.0.0
+torchvision>=0.15.0
+pytorch-lightning>=2.0.0
+omegaconf>=2.3.0
+# CV / Augmentations
+opencv-python-headless>=4.8.0
+albumentations>=1.3.0
+Pillow>=10.0.0
+# Detection
+ultralytics>=8.0.0
+# OCR baseline
+easyocr>=1.7.0
+# Data / Utils
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+tqdm>=4.65.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+# Metrics
+editdistance>=0.6.0
+# CLI
+click>=8.1.0
+# Reproducibility
+pyyaml>=6.0.0

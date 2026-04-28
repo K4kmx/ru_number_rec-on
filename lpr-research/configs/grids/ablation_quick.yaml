@@ -1,0 +1,25 @@
+# Quick ablation — subset for fast iteration
+experiments:
+  - id: baseline
+    pre: false
+    aug: false
+    post: false
+
+  - id: aug_only
+    pre: false
+    aug: true
+    post: false
+    aug_mode: full
+
+  - id: full
+    pre: true
+    aug: true
+    post: true
+    aug_mode: full
+
+defaults:
+  training:
+    epochs: 10
+    seeds: [42]
+  eval:
+    test_protocol: [clean, single]

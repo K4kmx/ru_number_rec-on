@@ -1,0 +1,81 @@
+# ═══════════════════════════════════════════════════════════════
+# production_v2 — Проверка гипотезы: weight_decay как причина
+# отставания production_v1 от aug_only ablation
+# ═══════════════════════════════════════════════════════════════
+#
+# Отличия от production_v1 (best_recipe.yaml):
+#   weight_decay: 0.01  →  0.0   (убираем регуляризацию)
+#   epochs: 25 (same)
+#   Всё остальное идентично
+#
+# Ожидаемый результат: mean_EM ближе к aug_only (0.661)
+# Если подтверждается — weight_decay был ключевым фактором деградации.
+#
+# Запуск:
+#   python scripts/train_trocr_research.py \
+#     --config configs/production_v2.yaml \
+#     --experiment-id production_v2
+# ═══════════════════════════════════════════════════════════════
+
+project:
+  name: lpr-trocr-production-v2
+  seed: 42
+  deterministic: true
+  device: auto
+  output_dir: lpr-research/results
+  log_level: INFO
+
+model:
+  name: microsoft/trocr-base-handwritten
+  max_length: 10
+  generation:
+    num_beams: 4
+    early_stopping: true
+    no_repeat_ngram_size: 3
+    length_penalty: 2.0
+
+dataset:
+  data_dir: lpr-research/data/roboflow_lp
+  train_csv: lpr-research/data/roboflow_lp/train.csv
+  val_csv: lpr-research/data/roboflow_lp/val.csv
+  test_csv: lpr-research/data/roboflow_lp/test.csv
+
+training:
+  epochs: 25
+  batch_size: 8
+  eval_batch_size: 8
+  learning_rate: 5.0e-5
+  warmup_steps: 200
+  weight_decay: 0.0            # ← ИЗМЕНЕНИЕ vs production_v1 (было 0.01)
+  fp16: true
+  gradient_accumulation_steps: 1
+  save_total_limit: 3
+  eval_strategy: epoch
+  save_strategy: epoch
+  metric_for_best_model: exact_match
+  greater_is_better: true
+  dataloader_num_workers: 0
+  logging_steps: 10
+
+preprocess:
+  enabled: false
+  methods:
+    - name: clahe
+      clip_limit: 2.0
+    - name: denoise
+      method: fastNlMeans
+      h: 10
+
+augmentation:
+  enabled: true
+  mode: medium
+  probability: 0.5
+  catalog: lpr-research/configs/degradations/catalog.yaml
+
+postprocess:
+  enabled: false
+  methods:
+    - name: upper_strip
+    - name: charset_filter
+      charset: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    - name: remove_spaces

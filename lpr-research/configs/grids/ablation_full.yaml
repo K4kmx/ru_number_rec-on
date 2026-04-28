@@ -1,0 +1,77 @@
+# Ablation grid — full factorial
+# Each experiment = combination of pre/aug/post flags + optional overrides.
+
+experiments:
+  - id: baseline
+    pre: false
+    aug: false
+    post: false
+    description: "No preprocessing, no augmentation, no postprocessing"
+
+  - id: pre_only
+    pre: true
+    aug: false
+    post: false
+    description: "Only inference-time preprocessing (CLAHE, denoise, sharpen)"
+
+  - id: aug_only
+    pre: false
+    aug: true
+    post: false
+    aug_mode: full
+    description: "Only train-time degradation augmentations"
+
+  - id: post_only
+    pre: false
+    aug: false
+    post: true
+    description: "Only postprocessing (charset filter, regex, confusable map)"
+
+  - id: pre_aug
+    pre: true
+    aug: true
+    post: false
+    aug_mode: full
+    description: "Preprocessing + augmentation"
+
+  - id: aug_post
+    pre: false
+    aug: true
+    post: true
+    aug_mode: full
+    description: "Augmentation + postprocessing"
+
+  - id: pre_post
+    pre: true
+    aug: false
+    post: true
+    description: "Preprocessing + postprocessing"
+
+  - id: full
+    pre: true
+    aug: true
+    post: true
+    aug_mode: full
+    description: "All blocks enabled"
+
+  # ── Augmentation level sweep ──
+  - id: aug_light
+    pre: false
+    aug: true
+    post: false
+    aug_mode: light
+    description: "Aug only — light degradations"
+
+  - id: aug_medium
+    pre: false
+    aug: true
+    post: false
+    aug_mode: medium
+    description: "Aug only — light+medium degradations"
+
+defaults:
+  training:
+    epochs: 50
+    seeds: [42, 123]
+  eval:
+    test_protocol: [clean, single, mixed]

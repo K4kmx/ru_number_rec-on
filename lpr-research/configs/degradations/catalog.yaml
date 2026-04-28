@@ -1,0 +1,187 @@
+# Каталог деградаций — формальная спецификация
+# Каждая деградация: группа, параметры, уровни (easy/medium/hard), вероятность, конфликты
+
+catalog:
+  # ── Освещение ──
+  low_light:
+    group: lighting
+    description: "Имитация низкой освещённости через гамма-коррекцию"
+    params:
+      gamma: {type: float}
+    levels:
+      easy:   {gamma: 0.7}
+      medium: {gamma: 0.4}
+      hard:   {gamma: 0.2}
+    probability: 0.5
+    conflicts: []
+
+  low_contrast:
+    group: lighting
+    description: "Снижение контрастности"
+    params:
+      factor: {type: float}
+    levels:
+      easy:   {factor: 0.7}
+      medium: {factor: 0.4}
+      hard:   {factor: 0.2}
+    probability: 0.5
+    conflicts: []
+
+  # ── Шум ──
+  gaussian_noise:
+    group: noise
+    description: "Аддитивный гауссовский шум"
+    params:
+      sigma: {type: float}
+    levels:
+      easy:   {sigma: 10}
+      medium: {sigma: 25}
+      hard:   {sigma: 50}
+    probability: 0.5
+    conflicts: []
+
+  salt_pepper:
+    group: noise
+    description: "Импульсный шум (соль и перец)"
+    params:
+      amount: {type: float}
+    levels:
+      easy:   {amount: 0.01}
+      medium: {amount: 0.03}
+      hard:   {amount: 0.08}
+    probability: 0.3
+    conflicts: []
+
+  # ── Размытие ──
+  motion_blur:
+    group: blur
+    description: "Размытие движения с направленным ядром"
+    params:
+      kernel_size: {type: int}
+    levels:
+      easy:   {kernel_size: 5}
+      medium: {kernel_size: 11}
+      hard:   {kernel_size: 21}
+    probability: 0.4
+    conflicts: [defocus_blur]
+
+  defocus_blur:
+    group: blur
+    description: "Размытие расфокусировки / гауссовское"
+    params:
+      radius: {type: int}
+    levels:
+      easy:   {radius: 2}
+      medium: {radius: 5}
+      hard:   {radius: 9}
+    probability: 0.4
+    conflicts: [motion_blur]
+
+  # ── Разрешение / Сжатие ──
+  downscale:
+    group: resolution
+    description: "Уменьшение разрешения с последующим увеличением"
+    params:
+      factor: {type: float}
+    levels:
+      easy:   {factor: 0.7}
+      medium: {factor: 0.4}
+      hard:   {factor: 0.2}
+    probability: 0.5
+    conflicts: []
+
+  jpeg_artifacts:
+    group: resolution
+    description: "Артефакты JPEG-сжатия"
+    params:
+      quality: {type: int}
+    levels:
+      easy:   {quality: 50}
+      medium: {quality: 20}
+      hard:   {quality: 5}
+    probability: 0.4
+    conflicts: []
+
+  # ── Засветка ──
+  glare:
+    group: glare
+    description: "Имитация бликов от солнца / засветки"
+    params:
+      intensity: {type: float}
+    levels:
+      easy:   {intensity: 0.3}
+      medium: {intensity: 0.6}
+      hard:   {intensity: 0.9}
+    probability: 0.3
+    conflicts: [low_light]
+
+  # ── Погода ──
+  rain:
+    group: weather
+    description: "Наложение дождевых струй"
+    params:
+      density: {type: float}
+    levels:
+      easy:   {density: 0.2}
+      medium: {density: 0.5}
+      hard:   {density: 0.8}
+    probability: 0.3
+    conflicts: [snow]
+
+  fog:
+    group: weather
+    description: "Имитация тумана / дымки"
+    params:
+      intensity: {type: float}
+    levels:
+      easy:   {intensity: 0.2}
+      medium: {intensity: 0.5}
+      hard:   {intensity: 0.8}
+    probability: 0.3
+    conflicts: []
+
+  snow:
+    group: weather
+    description: "Наложение снежных частиц"
+    params:
+      intensity: {type: float}
+    levels:
+      easy:   {intensity: 0.2}
+      medium: {intensity: 0.5}
+      hard:   {intensity: 0.8}
+    probability: 0.2
+    conflicts: [rain]
+
+# ── Протокол тестирования ──
+test_protocol:
+  clean:
+    description: "Без деградаций"
+    degradations: []
+
+  single:
+    description: "Каждая деградация отдельно на 3 уровнях"
+    # auto-generated: for each deg in catalog, for each level in [easy, medium, hard]
+
+  mixed:
+    description: "Контролируемые многокомпонентные композиции"
+    compositions:
+      - name: "urban_night"
+        degradations:
+          - {name: low_light, level: medium}
+          - {name: gaussian_noise, level: easy}
+          - {name: motion_blur, level: easy}
+      - name: "highway_rain"
+        degradations:
+          - {name: rain, level: medium}
+          - {name: motion_blur, level: easy}
+          - {name: low_contrast, level: easy}
+      - name: "parking_lowres"
+        degradations:
+          - {name: downscale, level: hard}
+          - {name: jpeg_artifacts, level: medium}
+      - name: "extreme"
+        degradations:
+          - {name: low_light, level: hard}
+          - {name: gaussian_noise, level: medium}
+          - {name: motion_blur, level: medium}
+          - {name: downscale, level: medium}
