@@ -24,6 +24,7 @@ Thumbs.db
 *.tar
 *.gz
 *.rar
+*.pptx
 *.pt
 *.pth
 *.ckpt
