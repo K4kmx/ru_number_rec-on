@@ -116,7 +116,7 @@ def train(config_path: str, overrides: tuple, experiment_id: str):
         gradient_clip_val=cfg.training.gradient_clip,
         default_root_dir=output_dir,
         log_every_n_steps=10,
-        deterministic=True,
+        deterministic="warn",
     )
 
     # Train

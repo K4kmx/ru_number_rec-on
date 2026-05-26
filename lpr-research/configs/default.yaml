@@ -12,11 +12,11 @@ project:
 dataset:
   mode: B               # A = пользовательский датасет, B = публичный/синтетический
   name: synthetic        # synthetic | ccpd | custom
-  root: data/
+  root: data/synthetic_ru/
   format: csv            # csv | jsonl
   split_ratios: [0.7, 0.15, 0.15]   # train / val / test
-  num_workers: 4
-  batch_size: 32
+  num_workers: 0
+  batch_size: 128
 
 model:
   detector:
@@ -35,16 +35,16 @@ model:
     charset: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 training:
-  epochs: 50
-  lr: 1.0e-3
+  epochs: 40
+  lr: 5.0e-4
   weight_decay: 1.0e-4
   scheduler: cosine
   early_stopping:
-    patience: 7
-    metric: val_exact_match
-    mode: max
+    patience: 20
+    metric: val_loss
+    mode: min
   gradient_clip: 1.0
-  num_seeds: 2
+  num_seeds: 1
 
 preprocess:
   enabled: false
@@ -80,5 +80,5 @@ postprocess:
         "8": "B"
 
 inference:
-  use_gt_crop: false       # true = пропустить детектор, использовать GT bbox (для абляции)
+  use_gt_crop: true       # true = пропустить детектор, использовать GT bbox (для абляции)
   tta: false

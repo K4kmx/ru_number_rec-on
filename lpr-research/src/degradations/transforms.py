@@ -14,8 +14,8 @@ import albumentations as A
 class LowLight(A.ImageOnlyTransform):
     """Симуляция низкой освещённости через гамма-коррекцию."""
 
-    def __init__(self, gamma: float = 0.4, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, gamma: float = 0.4, p=1.0):
+        super().__init__(p=p)
         self.gamma = gamma
 
     def apply(self, img, **params):
@@ -33,8 +33,8 @@ class LowLight(A.ImageOnlyTransform):
 class LowContrast(A.ImageOnlyTransform):
     """Снижение контраста изображения."""
 
-    def __init__(self, factor: float = 0.4, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, factor: float = 0.4, p=1.0):
+        super().__init__(p=p)
         self.factor = factor
 
     def apply(self, img, **params):
@@ -53,8 +53,8 @@ class LowContrast(A.ImageOnlyTransform):
 class GaussianNoise(A.ImageOnlyTransform):
     """Аддитивный гауссовский шум."""
 
-    def __init__(self, sigma: float = 25, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, sigma: float = 25, p=1.0):
+        super().__init__(p=p)
         self.sigma = sigma
 
     def apply(self, img, **params):
@@ -69,8 +69,8 @@ class GaussianNoise(A.ImageOnlyTransform):
 class SaltPepper(A.ImageOnlyTransform):
     """Шум 'соль и перец'."""
 
-    def __init__(self, amount: float = 0.03, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, amount: float = 0.03, p=1.0):
+        super().__init__(p=p)
         self.amount = amount
 
     def apply(self, img, **params):
@@ -99,8 +99,8 @@ class SaltPepper(A.ImageOnlyTransform):
 class MotionBlur(A.ImageOnlyTransform):
     """Направленное размытие в движении (motion blur)."""
 
-    def __init__(self, kernel_size: int = 11, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, kernel_size: int = 11, p=1.0):
+        super().__init__(p=p)
         self.kernel_size = kernel_size
 
     def apply(self, img, **params):
@@ -128,8 +128,8 @@ class MotionBlur(A.ImageOnlyTransform):
 class DefocusBlur(A.ImageOnlyTransform):
     """Размытие при нев фокусе / гауссовое размытие."""
 
-    def __init__(self, radius: int = 5, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, radius: int = 5, p=1.0):
+        super().__init__(p=p)
         self.radius = radius
 
     def apply(self, img, **params):
@@ -158,8 +158,8 @@ class DefocusBlur(A.ImageOnlyTransform):
 class Downscale(A.ImageOnlyTransform):
     """Уменьшение с последующим увеличением — симуляция низкого разрешения."""
 
-    def __init__(self, factor: float = 0.4, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, factor: float = 0.4, p=1.0):
+        super().__init__(p=p)
         self.factor = factor
 
     def apply(self, img, **params):
@@ -175,8 +175,8 @@ class Downscale(A.ImageOnlyTransform):
 class JPEGArtifacts(A.ImageOnlyTransform):
     """Артефакты JPEG сжатия."""
 
-    def __init__(self, quality: int = 20, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, quality: int = 20, p=1.0):
+        super().__init__(p=p)
         self.quality = quality
 
     def apply(self, img, **params):
@@ -200,8 +200,8 @@ class JPEGArtifacts(A.ImageOnlyTransform):
 class Glare(A.ImageOnlyTransform):
     """Симуляция солнечного засвета / эффекта блика (bloom)."""
 
-    def __init__(self, intensity: float = 0.6, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, intensity: float = 0.6, p=1.0):
+        super().__init__(p=p)
         self.intensity = intensity
 
     def apply(self, img, **params):
@@ -232,8 +232,8 @@ class Glare(A.ImageOnlyTransform):
 class Rain(A.ImageOnlyTransform):
     """Симуляция струй дождя."""
 
-    def __init__(self, density: float = 0.5, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, density: float = 0.5, p=1.0):
+        super().__init__(p=p)
         self.density = density
 
     def apply(self, img, **params):
@@ -262,8 +262,8 @@ class Rain(A.ImageOnlyTransform):
 class Fog(A.ImageOnlyTransform):
     """Симуляция тумана / дымки."""
 
-    def __init__(self, intensity: float = 0.5, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, intensity: float = 0.5, p=1.0):
+        super().__init__(p=p)
         self.intensity = intensity
 
     def apply(self, img, **params):
@@ -288,8 +288,8 @@ class Fog(A.ImageOnlyTransform):
 class Snow(A.ImageOnlyTransform):
     """Симуляция частиц снега на изображении."""
 
-    def __init__(self, intensity: float = 0.5, always_apply=False, p=1.0):
-        super().__init__(always_apply, p)
+    def __init__(self, intensity: float = 0.5, p=1.0):
+        super().__init__(p=p)
         self.intensity = intensity
 
     def apply(self, img, **params):
